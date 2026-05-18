@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор — демо</title>
+  <style>
+    body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; }
+    h1 { color: #0c4a6e; }
+    .demo-section { margin: 40px 0; padding: 24px; background: #f8fafc; border-radius: 12px; }
+    .demo-section h2 { margin-top: 0; color: #0369a1; }
+    code { background: #e2e8f0; padding: 2px 6px; border-radius: 4px; font-size: 14px; }
+    pre { background: #1e293b; color: #e2e8f0; padding: 16px; border-radius: 8px; overflow-x: auto; }
+  </style>
+  <!-- Test CSS variable auto-detection -->
+  <style>
+    :root {
+      --primary-color: #16a34a;
+    }
+  </style>
+</head>
+<body>
+  <h1>Калькулятор — демо</h1>
+
+  <div class="demo-section">
+    <h2>Floating-режим</h2>
+    <p>Кнопка калькулятора в правом нижнем углу. Эта страница также задала CSS-переменную <code>--primary-color: #16a34a</code>, поэтому виджет должен автоматически подхватить зелёный цвет.</p>
+  </div>
+
+  <div class="demo-section">
+    <h2>Inline-режим (код)</h2>
+    <pre>&lt;div id="calc"&gt;&lt;/div&gt;
+&lt;script src="calc-widget.js" data-target="#calc"&gt;&lt;/script&gt;</pre>
+  </div>
+
+  <div class="demo-section">
+    <h2>Кастомный цвет (код)</h2>
+    <pre>&lt;script src="calc-widget.js" data-primary-color="#dc2626"&gt;&lt;/script&gt;</pre>
+  </div>
+
+  <script src="calc-widget.js"></script>
+</body>
+</html>
