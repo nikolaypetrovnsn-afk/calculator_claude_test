@@ -706,7 +706,7 @@ function buildDOM() {
   const header = el('div', 'calc-w-header', null, [title, closeBtn]);
 
   // Panel
-  const panel = el('div', 'calc-w-panel calc-w-panel--hidden', null, [header, display, memory, keys]);
+  const panel = el('div', 'calc-w-panel calc-w-panel--hidden', null, [header, display, memory, keys, historyContainer]);
 
   // Trigger
   const trigger = el('button', 'calc-w-trigger calc-w-trigger--hidden', { 'aria-label': 'Открыть калькулятор', text: '⚙' });
@@ -717,7 +717,7 @@ function buildDOM() {
   const historyContainer = el('div', 'calc-w-history', null, [historyToggle, historyList]);
 
   // Root
-  const root = el('div', 'calc-w-root', null, [trigger, panel, historyContainer]);
+  const root = el('div', 'calc-w-root', null, [trigger, panel]);
 
   return {
     root,
