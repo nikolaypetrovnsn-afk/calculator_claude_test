@@ -18,6 +18,15 @@ const MODULE_ORDER = [
   'init'
 ];
 
+function minify(code) {
+  return code
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\/\/.*$/gm, '')
+    .replace(/^\s+/gm, '')
+    .replace(/\n{2,}/g, '\n')
+    .trim();
+}
+
 function build() {
   const modules = {};
 
@@ -78,6 +87,11 @@ function build() {
   const output = lines.join('\n');
   fs.writeFileSync(OUT_FILE, output, 'utf8');
   console.log('Built: ' + OUT_FILE + ' (' + (output.length / 1024).toFixed(1) + ' KB)');
+
+  const minified = minify(output);
+  const minFile = path.join(__dirname, 'calc-widget.min.js');
+  fs.writeFileSync(minFile, minified, 'utf8');
+  console.log('Built: ' + minFile + ' (' + (minified.length / 1024).toFixed(1) + ' KB)');
 }
 
 build();
