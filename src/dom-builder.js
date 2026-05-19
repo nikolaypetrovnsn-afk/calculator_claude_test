@@ -109,16 +109,16 @@ function buildDOM() {
   const closeBtn = el('button', 'calc-w-close', { 'aria-label': 'Закрыть', text: '×' });
   const header = el('div', 'calc-w-header', null, [title, closeBtn]);
 
+  // History (before panel, since panel references it)
+  const historyList = el('div', 'calc-w-history-list calc-w-history-list--hidden');
+  const historyToggle = el('button', 'calc-w-history-toggle', { text: 'История ▾' });
+  const historyContainer = el('div', 'calc-w-history', null, [historyToggle, historyList]);
+
   // Panel
   const panel = el('div', 'calc-w-panel calc-w-panel--hidden', null, [header, display, memory, keys, historyContainer]);
 
   // Trigger
   const trigger = el('button', 'calc-w-trigger calc-w-trigger--hidden', { 'aria-label': 'Открыть калькулятор', text: '⚙' });
-
-  // History
-  const historyList = el('div', 'calc-w-history-list calc-w-history-list--hidden');
-  const historyToggle = el('button', 'calc-w-history-toggle', { text: 'История ▾' });
-  const historyContainer = el('div', 'calc-w-history', null, [historyToggle, historyList]);
 
   // Root
   const root = el('div', 'calc-w-root', null, [trigger, panel]);

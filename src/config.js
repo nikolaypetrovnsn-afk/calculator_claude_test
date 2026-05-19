@@ -1,7 +1,7 @@
 'use strict';
 
 function readConfig() {
-  const scriptEl = document.currentScript;
+  const scriptEl = typeof _calcWidgetScript !== 'undefined' ? _calcWidgetScript : document.currentScript;
   const globalConfig = window.CalcWidgetConfig || {};
 
   const dataTarget = scriptEl ? scriptEl.getAttribute('data-target') : null;

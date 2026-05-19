@@ -79,9 +79,17 @@ function build() {
     lines.push('})();');
   });
 
-  // Call init
+  // Save currentScript reference immediately (before DOMContentLoaded)
   lines.push('');
-  lines.push('_init();');
+  lines.push('var _calcWidgetScript = document.currentScript;');
+  lines.push('');
+
+  // Call init when DOM is ready
+  lines.push('if (document.readyState === "loading") {');
+  lines.push('  document.addEventListener("DOMContentLoaded", _init.init);');
+  lines.push('} else {');
+  lines.push('  _init.init();');
+  lines.push('}');
   lines.push('})();');
 
   const output = lines.join('\n');

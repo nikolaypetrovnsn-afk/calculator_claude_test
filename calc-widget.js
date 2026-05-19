@@ -169,7 +169,7 @@ return { Calculator };
 // === config.js ===
 _config = (function() {
 function readConfig() {
-  const scriptEl = document.currentScript;
+  const scriptEl = typeof _calcWidgetScript !== 'undefined' ? _calcWidgetScript : document.currentScript;
   const globalConfig = window.CalcWidgetConfig || {};
 
   const dataTarget = scriptEl ? scriptEl.getAttribute('data-target') : null;
@@ -705,16 +705,16 @@ function buildDOM() {
   const closeBtn = el('button', 'calc-w-close', { 'aria-label': 'Закрыть', text: '×' });
   const header = el('div', 'calc-w-header', null, [title, closeBtn]);
 
+  // History (before panel, since panel references it)
+  const historyList = el('div', 'calc-w-history-list calc-w-history-list--hidden');
+  const historyToggle = el('button', 'calc-w-history-toggle', { text: 'История ▾' });
+  const historyContainer = el('div', 'calc-w-history', null, [historyToggle, historyList]);
+
   // Panel
   const panel = el('div', 'calc-w-panel calc-w-panel--hidden', null, [header, display, memory, keys, historyContainer]);
 
   // Trigger
   const trigger = el('button', 'calc-w-trigger calc-w-trigger--hidden', { 'aria-label': 'Открыть калькулятор', text: '⚙' });
-
-  // History
-  const historyList = el('div', 'calc-w-history-list calc-w-history-list--hidden');
-  const historyToggle = el('button', 'calc-w-history-toggle', { text: 'История ▾' });
-  const historyContainer = el('div', 'calc-w-history', null, [historyToggle, historyList]);
 
   // Root
   const root = el('div', 'calc-w-root', null, [trigger, panel]);
@@ -771,17 +771,79 @@ function setupFloatingMode(refs) {
     if (e.key === 'Escape' && isOpen) close();
   });
 
-  document.addEventListener('click', (e) => {
-    if (!isOpen) return;
-    if (refs.root.contains(e.target)) return;
-    close();
-  });
+  // Drag by header
+  setupDrag(refs.header, refs.panel);
 
   if (isOpen) {
     open();
   }
 
   return { open, close };
+}
+
+function setupDrag(handle, panel) {
+  let dragging = false;
+  let startX, startY, startLeft, startTop;
+  let wasDragged = false;
+
+  function onPointerDown(e) {
+    if (e.target.closest('button')) return;
+    dragging = true;
+    wasDragged = false;
+
+    // Switch from bottom/right to top/left positioning
+    const rect = panel.getBoundingClientRect();
+    panel.style.top = rect.top + 'px';
+    panel.style.left = rect.left + 'px';
+    panel.style.right = 'auto';
+    panel.style.bottom = 'auto';
+
+    startX = e.clientX;
+    startY = e.clientY;
+    startLeft = rect.left;
+    startTop = rect.top;
+
+    handle.style.cursor = 'grabbing';
+    e.preventDefault();
+  }
+
+  function onPointerMove(e) {
+    if (!dragging) return;
+    wasDragged = true;
+
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    const newLeft = Math.max(0, Math.min(window.innerWidth - panel.offsetWidth, startLeft + dx));
+    const newTop = Math.max(0, Math.min(window.innerHeight - panel.offsetHeight, startTop + dy));
+
+    panel.style.left = newLeft + 'px';
+    panel.style.top = newTop + 'px';
+  }
+
+  function onPointerUp() {
+    if (!dragging) return;
+    dragging = false;
+    handle.style.cursor = 'grab';
+  }
+
+  handle.style.cursor = 'grab';
+
+  handle.addEventListener('mousedown', onPointerDown);
+  handle.addEventListener('touchstart', (e) => {
+    const touch = e.touches[0];
+    onPointerDown({ clientX: touch.clientX, clientY: touch.clientY, target: e.target, preventDefault: () => e.preventDefault() });
+  }, { passive: false });
+
+  document.addEventListener('mousemove', onPointerMove);
+  document.addEventListener('touchmove', (e) => {
+    if (!dragging) return;
+    const touch = e.touches[0];
+    onPointerMove({ clientX: touch.clientX, clientY: touch.clientY });
+  }, { passive: false });
+
+  document.addEventListener('mouseup', onPointerUp);
+  document.addEventListener('touchend', onPointerUp);
 }
 
 function setupInlineMode(refs) {
@@ -872,13 +934,14 @@ function el(tag, className, attrs, children) {
 }
 
 function init() {
-  const config = readConfig();
-  const calc = new Calculator();
-  const colors = detectColors(config.primaryColor);
-  const palette = derivePalette(colors.primary);
+  try {
+    const config = readConfig();
+    const calc = new Calculator();
+    const colors = detectColors(config.primaryColor);
+    const palette = derivePalette(colors.primary);
 
-  injectStyles(palette);
-  const refs = buildDOM();
+    injectStyles(palette);
+    const refs = buildDOM();
 
   // Set mode
   if (config.mode === 'inline' && config.target) {
@@ -993,11 +1056,20 @@ function init() {
   setupKeyboardHandler(refs, calc, updateDisplay);
 
   updateDisplay();
+  } catch (e) {
+    console.error('[calc-widget] Init failed:', e);
+  }
 }
 
 
 return { init };
 })();
 
-_init();
+var _calcWidgetScript = document.currentScript;
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", _init.init);
+} else {
+  _init.init();
+}
 })();

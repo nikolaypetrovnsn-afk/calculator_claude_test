@@ -28,13 +28,14 @@ function el(tag, className, attrs, children) {
 }
 
 function init() {
-  const config = readConfig();
-  const calc = new Calculator();
-  const colors = detectColors(config.primaryColor);
-  const palette = derivePalette(colors.primary);
+  try {
+    const config = readConfig();
+    const calc = new Calculator();
+    const colors = detectColors(config.primaryColor);
+    const palette = derivePalette(colors.primary);
 
-  injectStyles(palette);
-  const refs = buildDOM();
+    injectStyles(palette);
+    const refs = buildDOM();
 
   // Set mode
   if (config.mode === 'inline' && config.target) {
@@ -149,6 +150,9 @@ function init() {
   setupKeyboardHandler(refs, calc, updateDisplay);
 
   updateDisplay();
+  } catch (e) {
+    console.error('[calc-widget] Init failed:', e);
+  }
 }
 
 module.exports = { init };
